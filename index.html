@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de Cenários: Vinhos Laranjas</title>
+    
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #8B4513; 
+            margin-bottom: 5px;
+        }
+
+        .quiz-container {
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        /* Estilo da barra de progresso */
+        .progress-bar-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            height: 15px;
+            background-color: #ff9800;
+            width: 0%;
+            border-radius: 5px;
+            transition: width 0.5s;
+            text-align: center;
+            color: white;
+            font-size: 10px;
+            line-height: 15px;
+        }
+
+        .question {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #fffaf0;
+        }
+
+        .question h3 {
+            margin-top: 0;
+            color: #ff9800;
+        }
+
+        .options label {
+            display: block;
+            margin: 8px 0;
+            padding: 10px;
+            background-color: #f9f9f9;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid #eee;
+        }
+
+        .options label:hover {
+            background-color: #ffe0b2;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+            pointer-events: all; 
+        }
+        
+        /* Desativa o ponteiro (impede clique) após responder */
+        .options.disabled label {
+            pointer-events: none;
+            cursor: default;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin: 5px;
+        }
+        
+        #check-button { 
+            background-color: #8B4513; 
+            color: white;
+            display: block;
+            margin: 15px auto 0;
+        }
+        
+        #check-button:hover {
+            background-color: #743a11;
+        }
+        
+        #next-button { 
+            background-color: #ff9800; 
+            color: white;
+            display: none;
+        }
+
+        #next-button:hover {
+            background-color: #e68900;
+        }
+
+        #reset-button {
+            background-color: #666;
+            color: white;
+            display: none;
+        }
+        
+        #reset-button:hover {
+            background-color: #555;
+        }
+
+        .feedback-message {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+            text-align: left;
+            border-left: 5px solid;
+        }
+
+        .correct {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #155724;
+        }
+
+        .incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #721c24;
+        }
+        
+        .explanation {
+            margin-top: 10px;
+            font-weight: normal;
+            font-style: italic;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+        
+        .result-container {
+            padding: 20px;
+            border: 3px solid #ff9800;
+            border-radius: 10px;
+        }
+        
+        .result-container h2 {
+            color: #8B4513;
+        }
+        
+        .motivational-phrase {
+            font-size: 1.1em;
+            font-style: italic;
+            color: #ff9800;
+            margin-top: 15px;
+        }
+        
+        .score-display {
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+        
+        .score-acertos { color: #155724; font-weight: bold; }
+        .score-erros { color: #721c24; font-weight: bold; }
+    </style>
+    </head>
+<body>
+
+    <div class="container">
+        <h1>🏺 Quiz de Cenários: Vinhos Laranjas</h1>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <p class="subtitle" id="questionCounter">Questão 1 de 10</p>
+
+        <div class="quiz-container">
+            </div>
+
+        <div class="controls">
+            <button id="check-button">VERIFICAR RESPOSTA</button>
+            <button id="next-button">PRÓXIMA PERGUNTA</button>
+            <div id="feedback" class="feedback-message"></div>
+            <button id="reset-button">REINICIAR QUIZ</button>
+        </div>
+    </div>
+
+    <script>
+        // Perguntas focadas em Cenário e Análise
+        const quizQuestions = [
+            {
+                // Baseado no Slide 2 e 7 (Diferenciação)
+                question: "CENÁRIO 1: O produtor João utilizou uvas brancas, mas aplicou a maceração prolongada das cascas. Devido a essa técnica, qual a principal **diferença estrutural** que o vinho dele terá em comparação a um vinho branco tradicional?",
+                options: [
+                    "Menor teor alcoólico, devido à fermentação mais rápida.",
+                    "Sabor mais cítrico, pela maior exposição ao oxigênio.",
+                    "**Presença de taninos, estrutura marcante e textura envolvente.**", 
+                    "Cor transparente e cristalina, sem extração de pigmentos."
+                ],
+                correctAnswer: "**Presença de taninos, estrutura marcante e textura envolvente.**", 
+                explanation: "O contato estendido com as cascas (maceração) é a chave do vinho laranja. Ele extrai taninos das cascas da uva branca, que normalmente só são encontrados em vinhos tintos, conferindo estrutura e textura."
+            },
+            {
+                // Baseado no Slide 8 (Fermentação Natural)
+                question: "CENÁRIO 2: Ao visitar uma vinícola, você observa que o produtor não adiciona leveduras comerciais. Ele utiliza grandes ânforas de argila enterradas (Qvevri) e confia na 'microbiota nativa' da uva. Qual o **objetivo principal** dessa técnica ancestral?",
+                options: [
+                    "Atingir um processo de fermentação mais rápido e padronizado.",
+                    "Reduzir o teor alcoólico do vinho final e criar um amargor sutil.",
+                    "**Garantir a identidade única do vinho e complexidade aromática incomparável.**", 
+                    "Evitar a maturação subterrânea, pois o qvevri faz a estabilização térmica rapidamente."
+                ],
+                correctAnswer: "**Garantir a identidade única do vinho e complexidade aromática incomparável.**", 
+                explanation: "A fermentação natural, com leveduras nativas do terroir, é o que garante a autenticidade e a complexidade aromática do vinho laranja, refletindo a microbiota da região."
+            },
+            {
+                // Baseado no Slide 4 e 5 (Origem/UNESCO)
+                question: "CENÁRIO 3: Um museu deseja destacar o 'Berço dos Vinhos Laranjas'. Qual objeto e qual civilização devem ser exibidos para representar a técnica do **Qvevri**, reconhecida como Patrimônio Imaterial da UNESCO?",
+                options: [
+                    "Ânforas de barro do Egito Antigo (3000 a.C.).",
+                    "Tanques de inox (modernos) da região de Friuli (Itália).",
+                    "**Ânforas de argila enterradas (Qvevri) da Geórgia (6000 a.C.).**", 
+                    "Barricas de carvalho do Chile, devido ao renascimento global da técnica."
+                ],
+                correctAnswer: "**Ânforas de argila enterradas (Qvevri) da Geórgia (6000 a.C.).**", 
+                explanation: "A Geórgia é considerada o berço dos vinhos laranjas (6000 a.C.), sendo a tradição do Qvevri (ânforas enterradas) reconhecida pela UNESCO."
+            },
+            {
+                // Baseado no Slide 9 (Perfil Gustativo)
+                question: "CENÁRIO 4: Você está em uma degustação às cegas. O vinho tem uma **cor âmbar intensa**, notas de **chá preto** e um **amargor sutil** no final. Qual é a sua conclusão mais provável sobre o estilo de vinho e a razão do amargor?",
+                options: [
+                    "Vinho Tinto leve, o amargor é devido ao excesso de açúcar residual.",
+                    "Vinho Branco tradicional, oxidado pelo armazenamento inadequado.",
+                    "Vinho Rosé, o amargor vem da pouca maturação da uva.",
+                    "**Vinho Laranja, o amargor sutil vem da extração de taninos das cascas.**" 
+                ],
+                correctAnswer: "**Vinho Laranja, o amargor sutil vem da extração de taninos das cascas.**", 
+                explanation: "Os taninos extraídos das cascas (característica do vinho laranja) são responsáveis pela textura envolvente e pelo amargor sutil, que convida ao próximo gole."
+            },
+            {
+                // Baseado no Slide 13 (Sustentabilidade)
+                question: "CENÁRIO 5: Uma certificadora de sustentabilidade avalia a produção de um vinho laranja e nota o uso de **ciclo fechado** e **mínima intervenção**. Qual prática, citada no material, essa filosofia produtiva prioriza?",
+                options: [
+                    "Uso de alta tecnologia em laboratório para garantir a pureza da levedura.",
+                    "Alto uso de sulfito ($SO_{2}$) para preservação em longo prazo.",
+                    "**O retorno de cascas e bagaços à terra como adubo natural.**", 
+                    "Maturação em barricas de carvalho novo para agregar aromas de baunilha."
+                ],
+                correctAnswer: "**O retorno de cascas e bagaços à terra como adubo natural.**", 
+                explanation: "A filosofia de sustentabilidade e mínima intervenção (vinho natural) inclui o conceito de ciclo fechado, onde o resíduo (cascas e bagaços) retorna à terra como adubo."
+            },
+            {
+                // Baseado no Slide 14 (Conexão Cultural)
+                question: "CENÁRIO 6: O vinho laranja é descrito como um 'elo vivo entre gerações' e um símbolo de **Resistência Cultural**. Qual é o principal significado dessa simbologia no contexto da enologia moderna?",
+                options: [
+                    "A proibição do uso de variedades de uvas não nativas da Geórgia.",
+                    "O alto custo de produção, que restringe o consumo a grupos específicos.",
+                    "A necessidade de realizar rituais de colheita em grupo.",
+                    "**A manutenção de práticas tradicionais diante da padronização industrial.**" 
+                ],
+                correctAnswer: "**A manutenção de práticas tradicionais diante da padronização industrial.**", 
+                explanation: "A 'Resistência Cultural' do vinho laranja refere-se à manutenção de saberes ancestrais e tradições (como o uso do Qvevri e fermentação natural) em oposição à padronização e industrialização moderna."
+            },
+            {
+                // Baseado no Slide 11 e 12 (Regiões)
+                question: "CENÁRIO 7: Você recebe três vinhos laranjas: um do **Friuli-Venezia Giulia** (Itália), um da **Serra Gaúcha** (Brasil) e um da **África do Sul**. Qual região representa o **polo de resgate e popularização** do estilo na Europa, conforme o material?",
+                options: [
+                    "O vinho do Brasil, que abraça a inovação.",
+                    "O vinho da África do Sul, ligado ao movimento moderno e experimental.",
+                    "**O vinho de Friuli-Venezia Giulia, polo de resgate na Europa.**", 
+                    "Um vinho de 6000 a.C. da Geórgia, o berço da técnica."
+                ],
+                correctAnswer: "**O vinho de Friuli-Venezia Giulia, polo de resgate na Europa.**", 
+                explanation: "A região de Friuli-Venezia Giulia, no nordeste da Itália, é citada como o polo de resgate e popularização do estilo na Europa, liderando o renascimento da técnica."
+            },
+            {
+                // Baseado no Slide 10 e 14 (Maceração Longa)
+                question: "CENÁRIO 8: Em um projeto de vinificação, um enólogo decide deixar as cascas em contato com o mosto de uvas brancas por **seis meses**. Qual a **justificativa técnica** para essa maceração estendida?",
+                options: [
+                    "Atingir uma cor mais clara, semelhante à de um vinho branco comum.",
+                    "Diminuir a extração de taninos e reduzir o corpo do vinho.",
+                    "**Garantir a máxima extração de cor âmbar, taninos e complexidade aromática.**", 
+                    "Evitar a maturação subterrânea e acelerar o processo de fermentação."
+                ],
+                correctAnswer: "**Garantir a máxima extração de cor âmbar, taninos e complexidade aromática.**", 
+                explanation: "A maceração pode durar até seis meses, e essa prolongada exposição é intencional para extrair ao máximo a cor (âmbar/cobre) e os taninos presentes nas cascas da uva branca, construindo a estrutura do vinho laranja."
+            },
+            {
+                // Baseado no Slide 3 (Paleta Sensorial)
+                question: "CENÁRIO 9: Um painel de degustação avalia um vinho. As descrições incluem: 'mel silvestre', 'casca de laranja amarga', 'chá preto' e 'frutas secas (damasco)'. Qual estilo de vinho essa descrição se encaixa **exclusivamente**?",
+                options: [
+                    "Vinho Tinto leve, focado em frutas vermelhas frescas.",
+                    "Vinho Branco seco, focado em notas cítricas e minerais.",
+                    "Espumante brut, focado em levedura e pão torrado.",
+                    "**Vinho Laranja, devido aos aromas de chá preto, frutas secas e casca de laranja.**" 
+                ],
+                correctAnswer: "**Vinho Laranja, devido aos aromas de chá preto, frutas secas e casca de laranja.**", 
+                explanation: "A paleta sensorial do vinho laranja é única, marcada por notas de frutas secas, mel silvestre, chá preto e casca de laranja (slide 3 e 9), diferenciando-o dos vinhos brancos (mais leves) e tintos (mais frutados/potentes)."
+            },
+            {
+                // Baseado no Slide 4 e Foco em Egito
+                question: "CENÁRIO 10: Ao estudar as origens da vinificação com cascas, qual marco cronológico e civilização, mencionados no material, representam os primeiros registros de **ânforas de argila** e fermentação natural (além do Qvevri)?",
+                options: [
+                    "6000 a.C., Geórgia (Qvevri).",
+                    "3000 a.C., Grécia Antiga (Ânforas de transporte).",
+                    "**3000 a.C., Egito Antigo (Ânforas de argila e fermentação natural).**", 
+                    "Hoje, no Renascimento Global, com o uso de barricas de cimento."
+                ],
+                correctAnswer: "**3000 a.C., Egito Antigo (Ânforas de argila e fermentação natural).**", 
+                explanation: "Embora a Geórgia seja o berço mais antigo (6000 a.C.), o Egito Antigo (3000 a.C.) também apresenta registros milenares do uso de ânforas de argila e fermentação com cascas."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = { correct: 0, incorrect: 0 };
+        const quizContainer = document.querySelector('.quiz-container');
+        const nextButton = document.getElementById('next-button');
+        const checkButton = document.getElementById('check-button');
+        const resetButton = document.getElementById('reset-button');
+        const feedbackElement = document.getElementById('feedback');
+        const progressBar = document.getElementById('progressBar');
+        const questionCounter = document.getElementById('questionCounter');
+
+        // 1. Atualiza a barra de progresso e o contador
+        function updateProgress() {
+            const progress = (currentQuestionIndex / quizQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+            progressBar.textContent = `${Math.round(progress)}%`;
+            questionCounter.textContent = `Questão ${currentQuestionIndex + 1} de ${quizQuestions.length}`;
+            if (currentQuestionIndex === quizQuestions.length) {
+                questionCounter.textContent = "Quiz Finalizado";
+            }
+        }
+
+        // 2. Carrega a pergunta atual no HTML
+        function loadQuestion() {
+            if (currentQuestionIndex >= quizQuestions.length) {
+                displayResults();
+                return;
+            }
+            
+            const currentQ = quizQuestions[currentQuestionIndex];
+            quizContainer.innerHTML = `
+                <div class="question" data-index="${currentQuestionIndex}">
+                    <h3>${currentQ.question}</h3>
+                    <div class="options" id="options-container">
+                        ${currentQ.options.map((option, index) => `
+                            <label>
+                                <input type="radio" name="question-${currentQuestionIndex}" value="${option}">
+                                ${option}
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+            
+            // Reseta feedback e botões de controle
+            feedbackElement.style.display = 'none';
+            checkButton.style.display = 'block';
+            nextButton.style.display = 'none';
+            resetButton.style.display = 'none';
+            
+            updateProgress();
+        }
+
+        // 3. Verifica a resposta da pergunta atual (Chamado pelo botão "VERIFICAR")
+        function checkAnswer() {
+            const selectedOption = document.querySelector(`input[name="question-${currentQuestionIndex}"]:checked`);
+            if (!selectedOption) {
+                alert("Por favor, selecione uma resposta.");
+                return false;
+            }
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.classList.add('disabled'); // Desabilita novos cliques
+            
+            const userAnswer = selectedOption.value;
+            const currentQ = quizQuestions[currentQuestionIndex];
+            const correctAnswer = currentQ.correctAnswer;
+
+            // Feedback visual imediato
+            const allOptions = document.querySelectorAll(`input[name="question-${currentQuestionIndex}"]`);
+            allOptions.forEach(input => {
+                const label = input.closest('label');
+                if (input.value === correctAnswer) {
+                    label.style.backgroundColor = '#d4edda'; 
+                    label.style.border = '1px solid #155724';
+                } else if (input.checked) {
+                    label.style.backgroundColor = '#f8d7da'; 
+                    label.style.border = '1px solid #721c24';
+                }
+            });
+
+            if (userAnswer === correctAnswer) {
+                score.correct++;
+                feedbackElement.classList.remove('incorrect');
+                feedbackElement.classList.add('correct');
+                feedbackElement.innerHTML = "🎉 **CORRETO!** Excelente análise. Prossiga para a próxima questão.";
+            } else {
+                score.incorrect++;
+                feedbackElement.classList.remove('correct');
+                feedbackElement.classList.add('incorrect');
+                feedbackElement.innerHTML = `❌ **INCORRETO!** Erro! A resposta correta era: **${correctAnswer}**
+                    <div class="explanation">**Explicação:** ${currentQ.explanation}</div>`;
+            }
+            feedbackElement.style.display = 'block';
+            
+            checkButton.style.display = 'none';
+            nextButton.style.display = 'block';
+
+            return true;
+        }
+
+        // 4. Avança para a próxima pergunta (Chamado pelo botão "PRÓXIMA PERGUNTA")
+        function nextQuestion() {
+            currentQuestionIndex++;
+            loadQuestion();
+        }
+
+        // 5. Exibe os resultados finais
+        function displayResults() {
+            const finalScore = score.correct;
+            const total = quizQuestions.length;
+            
+            quizContainer.innerHTML = `
+                <div class="result-container">
+                    <h2>🎉 Quiz Finalizado!</h2>
+                    <div class="score-display">
+                        <p class="score-acertos">Acertos: ${score.correct} de ${total}</p>
+                        <p class="score-erros">Erros: ${score.incorrect} de ${total}</p>
+                    </div>
+                    
+                    <p class="motivational-phrase">
+                        "A enologia é uma jornada sem fim, e o vinho ancestral é a prova viva de que a tradição fermenta o futuro."
+                    </p>
+                </div>
+            `;
+            
+            progressBar.style.width = `100%`;
+            progressBar.textContent = `100% CONCLUÍDO`;
+            nextButton.style.display = 'none';
+            checkButton.style.display = 'none';
+            resetButton.style.display = 'block';
+            questionCounter.textContent = "Quiz Finalizado";
+        }
+
+        // 6. Reinicia o quiz
+        function resetQuiz() {
+            currentQuestionIndex = 0;
+            score = { correct: 0, incorrect: 0 };
+            loadQuestion();
+        }
+
+        // Event Listeners
+        checkButton.addEventListener('click', checkAnswer);
+        nextButton.addEventListener('click', nextQuestion);
+        resetButton.addEventListener('click', resetQuiz);
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', loadQuestion);
+    </script>
+    </body>
+</html>
